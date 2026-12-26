@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸡哥额度续命计算器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#111827;color:#f9fafb}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;gap:14px;align-items:center}header img{width:72px;height:72px;object-fit:cover;border-radius:16px}
+h1{font-size:28px;margin:0}.sub{color:#d1d5db;margin:6px 0 0;line-height:1.5}
+a{color:#fbbf24}.card{background:#1f2937;border:1px solid #374151;border-radius:18px;padding:18px;margin-top:16px}
+label{display:block;margin:16px 0 6px;font-weight:700}.row{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1}input[type=number]{width:82px;padding:9px;border-radius:10px;border:1px solid #4b5563;background:#111827;color:#fff;font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}button{border:0;border-radius:999px;padding:10px 14px;background:#f59e0b;color:#111827;font-weight:800;cursor:pointer}
+button.ghost{background:#374151;color:#f9fafb}.big{font-size:42px;font-weight:900;color:#fbbf24;line-height:1.1}
+#verdict{font-size:22px;font-weight:800;margin:8px 0}#advice{color:#e5e7eb;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#111827;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px;color:#fbbf24}
+#report{white-space:pre-wrap;background:#111827;border-radius:12px;padding:12px;line-height:1.6;color:#e5e7eb}
+footer{color:#9ca3af;margin-top:20px;line-height:1.7;font-size:14px}
+</style></head><body><main>
+<header><a href="https://x.com/CyberJige"><img src="logo.jpg" alt="鸡哥"></a>
+<div><h1>鸡哥额度续命计算器</h1><p class="sub">AI 额度还剩多少，能不能活到重置那天？鸡哥帮你算，算完该省省、该浪浪。<br>出品：<a href="https://x.com/CyberJige">@CyberJige</a></p></div></header>
+
+<section class="card"><div class="presets">
+<button id="presetOk" type="button">够用样本</button>
+<button id="presetDanger" class="ghost" type="button">要断粮了</button>
+<button id="presetRich" class="ghost" type="button">额度富翁</button>
+</div>
+<label for="remain">剩余额度（%）</label><div class="row"><input id="remain" type="range" min="0" max="100" value="40"><input id="remainNum" type="number" min="0" max="100" value="40"></div>
+<label for="days">距重置还有几天</label><div class="row"><input id="days" type="range" min="0" max="30" value="3"><input id="daysNum" type="number" min="0" max="30" value="3"></div>
+<label for="burn">每天大概烧多少（%）</label><div class="row"><input id="burn" type="range" min="0" max="100" value="10"><input id="burnNum" type="number" min="0" max="100" value="10"></div>
+<label for="subs">同时供着几家订阅</label><div class="row"><input id="subs" type="range" min="1" max="9" value="2"><input id="subsNum" type="number" min="1" max="9" value="2"></div>
+</section>
+
+<section class="card"><div class="big" id="life">能活 4.0 天</div>
+<div id="verdict">够用，别浪过头</div><p id="advice"></p>
+<div class="grid">
+<div class="stat">重置时预计剩余<b id="left">10%</b></div>
+<div class="stat">每天最多烧<b id="budget">13.3%</b></div>
+<div class="stat">续命评级<b id="grade">稳</b></div>
+<div class="stat">订阅含鸡量<b id="chicken">2 家</b></div>
+</div></section>
+
+<section class="card"><h2>续命战报</h2><div id="report"></div>
+<p><button id="copyBtn" type="button">复制战报</button> <span id="copyMsg"></span></p></section>
+
+<footer>纯本地计算，不联网、不存储、不收集你的额度。数字是估算，重置时间以各家官方为准。<br>
+鸡哥每日小玩意 · <a href="https://x.com/CyberJige">https://x.com/CyberJige</a></footer>
+</main><script>
+function calc(remain,days,burn,subs){
+  remain=Math.min(100,Math.max(0,+remain||0)); days=Math.min(30,Math.max(0,+days||0));
+  burn=Math.min(100,Math.max(0,+burn||0)); subs=Math.min(9,Math.max(1,+subs||1));
+  var life=burn===0?Infinity:remain/burn;
+  var left=remain-burn*days;
+  var budget=days===0?remain:remain/days;
+  var grade,verdict,advice;
+  if(remain===0){grade="断粮";verdict="已经断粮了";advice="额度为零，计算器也救不了。等重置，或者去薅下一家的首月优惠，记得关自动续费。";}
+  else if(burn===0){grade="永生";verdict="你根本不烧额度";advice="每天消耗为零，理论上能活到地老天荒。订阅费倒是每天都在烧，建议先看看账单。";}
+  else if(left>=20){grade="富";verdict="额度富翁，可以浪";advice="重置前用不完，浪费也是浪费。把大任务、长上下文都排上，别让额度过期作废。";}
+  else if(left>=0){grade="稳";verdict="够用，别浪过头";advice="按现在的烧法能活到重置，还能剩一点。每天别超过预算，别半夜突然开十个 Agent 团建。";}
+  else if(left>=-10){grade="险";verdict="差一点，要省着点";advice="差的不多，砍掉一两轮无效重试、少开一家并行，就能续上。真爱粉当到三四家，续费也排着队。";}
+  else{grade="危";verdict="活不到重置";advice="按这个烧法提前断粮。要么降速，要么提前准备备用额度，别等断了才在评论区哭。";}
+  if(subs>=4)advice+=" 你还同时供着 "+subs+" 家，羊毛没薅秃，鸡先被薅秃了。";
+  return{remain:remain,days:days,burn:burn,subs:subs,life:life,left:left,budget:budget,grade:grade,verdict:verdict,advice:advice};
+}
+function fmt(n){return (Math.round(n*10)/10).toString();}
+function render(){
+  var r=calc(remain.value,days.value,burn.value,subs.value);
+  remainNum.value=r.remain;daysNum.value=r.days;burnNum.value=r.burn;subsNum.value=r.subs;
+  life.textContent=r.life===Infinity?"能活到天荒地老":"能活 "+fmt(r.life)+" 天";
+  verdict.textContent=r.verdict;advice.textContent=r.advice;
+  left.textContent=fmt(r.left)+"%";budget.textContent=fmt(r.budget)+"%";
+  grade.textContent=r.grade;chicken.textContent=r.subs+" 家";
+  report.textContent="鸡哥额度续命战报：剩 "+r.remain+"%，"+r.days+" 天后重置，每天烧 "+r.burn+"%，预计"+(r.life===Infinity?"活到天荒地老":"能活 "+fmt(r.life)+" 天")+"，评级「"+r.grade+"」。"+r.verdict+"。";
+}
+function bind(range,num){range.addEventListener("input",render);num.addEventListener("input",function(){range.value=num.value;render();});}
+bind(remain,remainNum);bind(days,daysNum);bind(burn,burnNum);bind(subs,subsNum);
+function preset(a,b,c,d){remain.value=a;days.value=b;burn.value=c;subs.value=d;render();}
+presetOk.onclick=function(){preset(40,3,10,2);};
+presetDanger.onclick=function(){preset(12,5,8,4);};
+presetRich.onclick=function(){preset(85,2,10,1);};
+copyBtn.onclick=function(){
+  var done=function(){copyMsg.textContent="已复制，去评论区报数。";};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(report.textContent).then(done,function(){copyMsg.textContent="复制失败，手动选中战报复制。";});}
+  else{copyMsg.textContent="复制失败，手动选中战报复制。";}
+};
+render();
+</script></body></html>
